@@ -1,0 +1,18 @@
+name = "arenapipe"
+main = "worker/src/index.ts"
+compatibility_date = "2025-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./web/dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[durable_objects]
+bindings = [
+  { name = "ARENA_SESSION", class_name = "ArenaSessionDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ArenaSessionDO"]

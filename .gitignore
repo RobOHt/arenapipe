@@ -1,0 +1,8 @@
+node_modules/
+web/dist/
+.wrangler/
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+python/.bench_tmp/

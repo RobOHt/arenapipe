@@ -1,0 +1,399 @@
+# ArenaPipe Live Volumetric Broadcast Replay Platform — Kubernetes Manifests
+# Multi-document production configuration:
+#   1. Namespace isolation (arenapipe-live)
+#   2. PriorityClasses (live-broadcast-replay preempts offline-foundation-training)
+#   3. Indexed Job template (8x 30-frame segments with per-index retry on Spot preemption)
+#   4. Warm-standby On-Demand GPU Deployment + Service + PodDisruptionBudget
+#   5. KEDA TriggerAuthentication (AWS IRSA) + ScaledObject on SQS FIFO queue depth
+#   6. Prometheus ServiceMonitor + Alerting Rules (p99 turnaround & camera quarantine)
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: arenapipe-live
+  labels:
+    app.kubernetes.io/part-of: arenapipe
+    arenapipe.io/sla-tier: broadcast-critical
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: live-broadcast-replay
+  labels:
+    app.kubernetes.io/part-of: arenapipe
+value: 1000000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Highest GPU scheduling priority for live broadcast 3D/4D replay jobs (<20s SLA); immediately preempts offline foundation training."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: offline-foundation-training
+  labels:
+    app.kubernetes.io/part-of: arenapipe
+value: 100000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Lower-priority batch multi-view foundation model training (PyTorch DDP/FSDP); preemptible whenever live game replays require GPUs."
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: live-replay-segment-reconstruct
+  namespace: arenapipe-live
+  labels:
+    app.kubernetes.io/name: live-replay-reconstructor
+    app.kubernetes.io/component: indexed-segment-job
+    app.kubernetes.io/part-of: arenapipe
+spec:
+  completionMode: Indexed
+  parallelism: 8
+  completions: 8
+  backoffLimitPerIndex: 2
+  maxFailedIndexes: 2
+  activeDeadlineSeconds: 45
+  ttlSecondsAfterFinished: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: live-replay-reconstructor
+        app.kubernetes.io/component: indexed-segment-job
+    spec:
+      priorityClassName: live-broadcast-replay
+      serviceAccountName: arenapipe-replay-worker
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 15
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+        - key: arenapipe.io/spot
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 80
+              preference:
+                matchExpressions:
+                  - key: workload-pool
+                    operator: In
+                    values:
+                      - spot-burst
+            - weight: 20
+              preference:
+                matchExpressions:
+                  - key: workload-pool
+                    operator: In
+                    values:
+                      - ondemand-standby
+      containers:
+        - name: segment-reconstructor
+          image: ghcr.io/arenapipe/volumetric-reconstructor:v1.4.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - python3
+            - -m
+            - arenapipe.worker.reconstruct_segment
+          env:
+            - name: SEGMENT_FRAMES
+              value: "30"
+            - name: TOTAL_PLAY_FRAMES
+              value: "240"
+            - name: CAMERA_COUNT
+              value: "36"
+            - name: DATALOADER_MODE
+              value: sharded-nvdec
+            - name: PTP_MAX_DRIFT_US
+              value: "400"
+            - name: MAX_REPROJ_ERROR_PX
+              value: "1.8"
+            - name: R2_CACHE_CONTROL
+              value: "public, max-age=31536000, immutable"
+            - name: R2_BUCKET_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: arenapipe-runtime-config
+                  key: r2_bucket_name
+            - name: R2_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: arenapipe-r2-credentials
+                  key: access_key_id
+            - name: R2_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: arenapipe-r2-credentials
+                  key: secret_access_key
+          resources:
+            requests:
+              cpu: "8"
+              memory: 32Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "12"
+              memory: 48Gi
+              nvidia.com/gpu: "1"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+            - name: shard-scratch
+              mountPath: /tmp
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi
+        - name: shard-scratch
+          emptyDir:
+            sizeLimit: 16Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: warm-standby-replay-worker
+  namespace: arenapipe-live
+  labels:
+    app.kubernetes.io/name: warm-standby-replay-worker
+    app.kubernetes.io/component: warm-standby-inference
+    app.kubernetes.io/part-of: arenapipe
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: warm-standby-replay-worker
+      app.kubernetes.io/component: warm-standby-inference
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: warm-standby-replay-worker
+        app.kubernetes.io/component: warm-standby-inference
+    spec:
+      priorityClassName: live-broadcast-replay
+      serviceAccountName: arenapipe-replay-worker
+      nodeSelector:
+        workload-pool: ondemand-standby
+        nvidia.com/gpu.present: "true"
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      containers:
+        - name: replay-worker
+          image: ghcr.io/arenapipe/volumetric-reconstructor:v1.4.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: WORKER_POOL
+              value: ondemand-standby
+            - name: DATALOADER_MODE
+              value: sharded-nvdec
+            - name: SQS_QUEUE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: arenapipe-runtime-config
+                  key: sqs_live_replay_queue_url
+            - name: R2_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: arenapipe-r2-credentials
+                  key: access_key_id
+            - name: R2_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: arenapipe-r2-credentials
+                  key: secret_access_key
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "8"
+              memory: 32Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "12"
+              memory: 48Gi
+              nvidia.com/gpu: "1"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: warm-standby-replay-metrics
+  namespace: arenapipe-live
+  labels:
+    app.kubernetes.io/name: warm-standby-replay-worker
+    app.kubernetes.io/component: warm-standby-inference
+    app.kubernetes.io/part-of: arenapipe
+spec:
+  selector:
+    app.kubernetes.io/name: warm-standby-replay-worker
+    app.kubernetes.io/component: warm-standby-inference
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+      protocol: TCP
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: warm-standby-inference-pdb
+  namespace: arenapipe-live
+  labels:
+    app.kubernetes.io/part-of: arenapipe
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: warm-standby-replay-worker
+      app.kubernetes.io/component: warm-standby-inference
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: aws-irsa-sqs-auth
+  namespace: arenapipe-live
+  labels:
+    app.kubernetes.io/part-of: arenapipe
+spec:
+  podIdentity:
+    provider: aws
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: live-replay-gpu-worker-scaler
+  namespace: arenapipe-live
+  labels:
+    app.kubernetes.io/part-of: arenapipe
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: warm-standby-replay-worker
+  pollingInterval: 5
+  cooldownPeriod: 120
+  minReplicaCount: 2
+  maxReplicaCount: 16
+  fallback:
+    failureThreshold: 3
+    replicas: 4
+  triggers:
+    - type: aws-sqs-queue
+      authenticationRef:
+        name: aws-irsa-sqs-auth
+      metadata:
+        queueURL: https://sqs.us-east-1.amazonaws.com/000000000000/arenapipe-prod-qsla-toronto-live-replay-dispatch.fifo
+        queueLength: "2"
+        awsRegion: us-east-1
+        identityOwner: operator
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: arenapipe-live-replay-monitor
+  namespace: arenapipe-live
+  labels:
+    app.kubernetes.io/part-of: arenapipe
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: warm-standby-replay-worker
+      app.kubernetes.io/component: warm-standby-inference
+  namespaceSelector:
+    matchNames:
+      - arenapipe-live
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 5s
+      scrapeTimeout: 4s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: arenapipe-live-replay-alerts
+  namespace: arenapipe-live
+  labels:
+    app.kubernetes.io/part-of: arenapipe
+    release: prometheus
+spec:
+  groups:
+    - name: arenapipe.live-replay.sla
+      interval: 15s
+      rules:
+        - alert: ArenaPipeSegmentTurnaroundP99Warning
+          expr: histogram_quantile(0.99, sum(rate(arenapipe_segment_turnaround_seconds_bucket[5m])) by (le, venue_id)) > 16
+          for: 1m
+          labels:
+            severity: warning
+            service: arenapipe-live
+          annotations:
+            summary: "ArenaPipe p99 segment turnaround approaching 20s broadcast SLA"
+            description: "p99 30-frame segment reconstruction latency exceeded 16s for venue {{ $labels.venue_id }}."
+        - alert: ArenaPipeSegmentTurnaroundP99Critical
+          expr: histogram_quantile(0.99, sum(rate(arenapipe_segment_turnaround_seconds_bucket[5m])) by (le, venue_id)) > 20
+          for: 30s
+          labels:
+            severity: critical
+            service: arenapipe-live
+          annotations:
+            summary: "ArenaPipe p99 segment turnaround breached 20s live broadcast SLA"
+            description: "p99 segment turnaround exceeded 20s; shift traffic to warm On-Demand standby GPU pool."
+        - alert: ArenaPipeCameraQuarantineSurge
+          expr: sum(arenapipe_quarantined_cameras_total) by (venue_id) >= 3
+          for: 30s
+          labels:
+            severity: warning
+            service: arenapipe-ingest
+          annotations:
+            summary: "Multiple arena cameras quarantined (PTP drift >400us or calibration error)"
+            description: "Venue {{ $labels.venue_id }} has >= 3 quarantined cameras; check baseline coverage and PTP grandmaster."
+        - alert: ArenaPipeSpotPreemptionStorm
+          expr: increase(arenapipe_spot_preemptions_total[5m]) >= 3
+          for: 0m
+          labels:
+            severity: critical
+            service: arenapipe-compute
+          annotations:
+            summary: "Spot GPU preemption storm detected during live game"
+            description: "Indexed Job retries spiked due to Spot interruptions; pin active plays to ondemand-standby pool."
