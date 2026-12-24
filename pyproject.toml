@@ -5,7 +5,7 @@ description = "Random training samples from many synchronized cameras, one decod
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-dependencies = ["av>=14", "numpy>=1.26"]
+dependencies = ["av>=17", "numpy>=1.26"]
 
 [project.optional-dependencies]
 bench = ["torch>=2.6", "torchvision", "torchcodec>=0.4", "pillow"]

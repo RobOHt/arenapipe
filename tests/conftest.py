@@ -6,6 +6,7 @@ pixels a loader hands over, so a wrong frame or a wrong camera can't pass.
 """
 from __future__ import annotations
 
+from fractions import Fraction
 from pathlib import Path
 
 import av
@@ -52,7 +53,7 @@ def write_camera(path: Path, camera: int, frames: int, *, gop: int, codec: str =
                 continue
             frame = av.VideoFrame.from_ndarray(picture(camera, i, rng), format="rgb24")
             frame.pts = i
-            frame.time_base = ctx.time_base
+            frame.time_base = Fraction(1, 25)
             if first_key_offset and i % gop == first_key_offset:
                 frame.pict_type = av.video.frame.PictureType.I
             for packet in s.encode(frame):
