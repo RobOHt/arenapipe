@@ -1,0 +1,170 @@
+{
+ "machine": {
+  "chip": "Apple M6",
+  "cores": 12,
+  "os": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.18",
+  "pyav": "19.1.0",
+  "ffmpeg_libavcodec": "63.24.100"
+ },
+ "sample": {
+  "views": 8,
+  "frames": 1,
+  "width": 512,
+  "height": 288
+ },
+ "facts": {
+  "chip": "Apple M6",
+  "cores": 12,
+  "passSamplesPlain": "3150",
+  "identicalSamples": 120,
+  "fewSamples": 31,
+  "fewSweep": 20.6,
+  "fewSeek": 24.0,
+  "passSamples": 3150,
+  "passSeconds": 97,
+  "oneByOneMinutes": 40,
+  "timesFaster4k": 25,
+  "timesFaster1080p": 128,
+  "nearPairs": 10.5,
+  "nearPairsTrueShuffle": 7.1,
+  "pool": 1024,
+  "peakGb": 4.2,
+  "processGb": 7.3,
+  "seekMb": 64,
+  "sweepMb": 2.4,
+  "jpegSize": 7.2,
+  "gop10Size": 0.59
+ },
+ "rigs": [
+  {
+   "title": "36 cameras around a full arena, 4K",
+   "detail": "28 seconds, a keyframe every 2 seconds, 3,150 samples in a full pass",
+   "rows": [
+    {
+     "label": "Camera files, untouched",
+     "detail": "PyTorch DataLoader with torchcodec",
+     "bytes": 7556322958,
+     "decodedPerView": 25.52,
+     "samplesPerSecond": 1.13,
+     "ours": false,
+     "page": true
+    },
+    {
+     "label": "Camera files, untouched",
+     "detail": "one sample at a time, PyAV",
+     "bytes": 7556322958,
+     "decodedPerView": 25.52,
+     "samplesPerSecond": 1.33,
+     "ours": false,
+     "page": true
+    },
+    {
+     "label": "Camera files, untouched",
+     "detail": "one sweep, this loader",
+     "bytes": 7556322958,
+     "decodedPerView": 0.99,
+     "samplesPerSecond": 32.5,
+     "ours": true,
+     "page": true
+    }
+   ]
+  },
+  {
+   "title": "34 cameras on one half of the court, 1080p",
+   "detail": "10 seconds, one keyframe at the start of each file, 1,062 samples in a full pass",
+   "rows": [
+    {
+     "label": "Camera files, untouched",
+     "detail": "PyTorch DataLoader with torchcodec",
+     "bytes": 778579535,
+     "decodedPerView": 129.0,
+     "samplesPerSecond": 0.94,
+     "ours": false,
+     "page": true
+    },
+    {
+     "label": "Camera files, untouched",
+     "detail": "one sample at a time, PyAV",
+     "bytes": 778579535,
+     "decodedPerView": 129.0,
+     "samplesPerSecond": 1.04,
+     "ours": false,
+     "page": true
+    },
+    {
+     "label": "Keyframe every 50 frames",
+     "detail": "encoded again, one sample at a time",
+     "bytes": 346401723,
+     "decodedPerView": 26.27,
+     "samplesPerSecond": 8.04,
+     "ours": false,
+     "page": true
+    },
+    {
+     "label": "Keyframe every 25 frames",
+     "detail": "encoded again, one sample at a time",
+     "bytes": 372052398,
+     "decodedPerView": 13.3,
+     "samplesPerSecond": 14.51,
+     "ours": false,
+     "page": false
+    },
+    {
+     "label": "Keyframe every 10 frames",
+     "detail": "encoded again, one sample at a time",
+     "bytes": 457650884,
+     "decodedPerView": 5.56,
+     "samplesPerSecond": 28.25,
+     "ours": false,
+     "page": true
+    },
+    {
+     "label": "Keyframe every 5 frames",
+     "detail": "encoded again, one sample at a time",
+     "bytes": 638407673,
+     "decodedPerView": 2.99,
+     "samplesPerSecond": 40.04,
+     "ours": false,
+     "page": false
+    },
+    {
+     "label": "Keyframe every 2 frames",
+     "detail": "encoded again, one sample at a time",
+     "bytes": 1058279114,
+     "decodedPerView": 1.54,
+     "samplesPerSecond": 55.7,
+     "ours": false,
+     "page": false
+    },
+    {
+     "label": "Every frame a keyframe",
+     "detail": "encoded again, one sample at a time",
+     "bytes": 1908247762,
+     "decodedPerView": 1.0,
+     "samplesPerSecond": 62.03,
+     "ours": false,
+     "page": true
+    },
+    {
+     "label": "One JPEG per frame",
+     "detail": "one sample at a time",
+     "bytes": 5616109240,
+     "decodedPerView": 1,
+     "samplesPerSecond": 179.29,
+     "ours": false,
+     "page": true
+    },
+    {
+     "label": "Camera files, untouched",
+     "detail": "one sweep, this loader",
+     "bytes": 778579535,
+     "decodedPerView": 1.0,
+     "samplesPerSecond": 133.56,
+     "ours": true,
+     "page": true
+    }
+   ]
+  }
+ ]
+}

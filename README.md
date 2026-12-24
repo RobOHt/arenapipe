@@ -1,74 +1,145 @@
-# ArenaPipe — Volumetric Sports Replay Control Plane & Edge Splat Streamer
+# ArenaPipe
 
-**Live Demo:** [https://arenapipe.robinzhongsh2.workers.dev](https://arenapipe.robinzhongsh2.workers.dev)
+Random training samples from many synchronized cameras, one decoded frame for every frame used.
 
-![ArenaPipe Live 3D Court and Platform Control Plane](docs/uat/01-live-3d-court.png)
+**Live page:** https://arenapipe.robinzhongsh2.workers.dev
 
-## Why I Built This
+![A real basketball play frozen and seen from one of 36 cameras, above a grid of the frames a browser had to decode to show it](docs/page.jpg)
 
-While exploring [Peripheral Labs](https://www.peripheral.so/) and their NBA Summer League volumetric replays, two concrete platform infrastructure constraints stood out:
+A model that learns 3D from many cameras is trained on samples such as eight views of one random moment. Camera files are bad at that. Compressed video stores most frames as changes to the one before, so a decoder has to start at the last keyframe and work through everything after it. In one of the two rigs here that means 25 decoded frames for each one that gets used, and in the other 129.
 
-1. **Progressive spatial delivery vs. monolithic video:** The public site currently delivers 193.6 MB of progressive AV1 video (`17.6 MB` proxy taking ~10.9s + `90.8 MB` 4K base + `85.2 MB` tail) with `Cache-Control: public, max-age=0, must-revalidate`, while the interactive viewer (`app.peripheral.so`) is allowlist-gated for internal and league partners. Serving quantized binary spatial chunks (`ARNP v1`) with immutable edge caching cuts a 4.0-second 60fps 3D replay to **1,303 KB total** with sub-100ms Time-to-First-Frame (TTFF) and full free-viewpoint camera navigation.
-2. **Turning a volumetric demo into live broadcast infrastructure:** Operating 36 synchronized arena cameras + 4 LiDARs under a tight ~20-second live-broadcast replay SLA requires automated PTP/calibration camera quarantine, multi-view DataLoader throughput that does not starve GPUs, Kubernetes `Indexed` segment-only failover on Spot GPU preemption, and zero-egress edge storage (Cloudflare R2) when a highlight clip draws millions of views.
+`SweepLoader` draws the whole list of random samples first, plans one forward pass over the camera files that covers them, and hands the samples out in a shuffled order. The files stay as they are and the pixels are the same.
 
-**ArenaPipe** is a working control plane, binary spatial chunk streamer, Python multi-view DataLoader benchmark, and Terraform/Kubernetes IaC reference built around those exact systems tradeoffs.
+## What I measured
 
-## What It Does
+The footage is [VRU Basketball](https://huggingface.co/datasets/BestWJH/VRU_Basketball), real professional games from 34 and 36 synchronized cameras. A sample is 8 random views of one random moment at 512 x 288.
 
-- **Cloudflare Worker + SQLite Durable Object Control Plane (`worker/`):**
-  - Persists per-session arena state (`ArenaSessionDO`) across 36 RGB cameras + 4 corner LiDARs, live 8-segment replay jobs, fault injection state, and a live control-plane event stream.
-  - Streams real binary `ARNP v1` volumetric replay chunks (`GET /api/segments/:idx/splat`, `166,832 bytes` per 30-frame segment, `1,303 KB` full 240-frame play) with `Cache-Control: public, max-age=31536000, immutable`, deterministic `ETag` (`304 Not Modified`), and real `Server-Timing` + `X-ArenaPipe-Colo` headers.
-- **Interactive WebGL2 3D Court & Live Chaos Injection (`web/`):**
-  - Renders a regulation NBA court (`28.65m x 15.24m`), 40 positioned sensor rigs with live health-colored 3D viewing frustums, and 6 animated players reconstructed from decoded binary `ARNP` Gaussian splat clouds + 17-joint biomechanics skeletons.
-  - Supports real Durable Object chaos mutations: drop baseline cameras (triggers camera-check quarantine & degrades baseline coverage/PSNR), inject PTP clock drift (>400 us), preempt a Spot GPU mid-segment (comparing segment-only failover on warm standby vs. monolithic full-clip restart), throttle arena uplink to 1.2 Gbps (adaptive proxy-first streaming), and stall the multi-view DataLoader.
-- **Real Python Multi-View Video DataLoader Benchmark (`python/`):**
-  - Runnable zero-dependency benchmark (`python3 python/dataloader_bench.py`) measuring 36-camera synchronized frame loading across three storage/decode strategies, plus `MultiViewSyncValidator` (PTP `<= 400 us`) and shape-invariant `CameraQuarantineFilter`.
-- **Production Multi-Cloud Terraform & Kubernetes GPU Manifests (`infra/`):**
-  - Hybrid AWS EKS (Spot `g6e`/`p5` burst + On-Demand warm standby) + SQS FIFO + Cloudflare R2 zero-egress Terraform module (`infra/terraform/`).
-  - Kubernetes `PriorityClass` (`live-broadcast-replay` preempting offline foundation training), `completionMode: Indexed` 8-segment GPU `Job` (`backoffLimitPerIndex: 2`), KEDA SQS autoscaling, `PodDisruptionBudget`, and Prometheus SLA alert rules (`infra/k8s/live-replay-platform.yaml`).
+<!-- results:start -->
+**36 cameras around a full arena, 4K.** 28 seconds, a keyframe every 2 seconds, 3,150 samples in a full pass.
 
-## Real Measured Multi-View DataLoader Benchmark
+| What is on disk | How it is read | Size | Decoded per frame used | Samples per second |
+| :--- | :--- | ---: | ---: | ---: |
+| Camera files, untouched | PyTorch DataLoader with torchcodec | 7.56 GB | 25.5 | 1.1 |
+| Camera files, untouched | one sample at a time, PyAV | 7.56 GB | 25.5 | 1.3 |
+| **Camera files, untouched** | **one sweep, this loader** | **7.56 GB** | **1.0** | **32.5** |
 
-Measured locally on Apple M6 (12 cores, macOS arm64, Python 3.9.6) over `36 cameras x 32 timestamps = 1,152 frames` (`64 KB` compressed tiles, ~73.7 MB on disk) via `python3 python/dataloader_bench.py --out-json python/benchmark_results.json`:
+**34 cameras on one half of the court, 1080p.** 10 seconds, one keyframe at the start of each file, 1,062 samples in a full pass.
 
-| Strategy | Throughput (Cam-FPS) | p50 Batch (ms) | p95 Batch (ms) | I/O (MB/s) | Est. GPU SM Util | Speedup |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Naive Random-Seek MP4 (36 streams) | 5,432.9 | 7.46 | 7.72 | 339.6 | 37.6% | 1.00x |
-| Contiguous Binary Shards + CPU Decode | 11,732.5 | 3.06 | 3.09 | 733.3 | 56.6% | 2.16x |
-| Contiguous Shards + Prefetch Ring + NVDEC DMA | 140,598.6 | 0.19 | 0.50 | 8,787.4 | 94.1% | 25.88x |
+| What is on disk | How it is read | Size | Decoded per frame used | Samples per second |
+| :--- | :--- | ---: | ---: | ---: |
+| Camera files, untouched | PyTorch DataLoader with torchcodec | 0.78 GB | 129.0 | 0.9 |
+| Camera files, untouched | one sample at a time, PyAV | 0.78 GB | 129.0 | 1.0 |
+| Keyframe every 50 frames | encoded again, one sample at a time | 0.35 GB | 26.3 | 8.0 |
+| Keyframe every 25 frames | encoded again, one sample at a time | 0.37 GB | 13.3 | 14.5 |
+| Keyframe every 10 frames | encoded again, one sample at a time | 0.46 GB | 5.6 | 28.2 |
+| Keyframe every 5 frames | encoded again, one sample at a time | 0.64 GB | 3.0 | 40.0 |
+| Keyframe every 2 frames | encoded again, one sample at a time | 1.06 GB | 1.5 | 55.7 |
+| Every frame a keyframe | encoded again, one sample at a time | 1.91 GB | 1.0 | 62.0 |
+| One JPEG per frame | one sample at a time | 5.62 GB | 1.0 | 179.3 |
+| **Camera files, untouched** | **one sweep, this loader** | **0.78 GB** | **1.0** | **133.6** |
+<!-- results:end -->
 
-## How It Was Tested
+- **The re-encoded copies all have the same quality**, 46.5 dB luma PSNR against the camera files (VMAF about 97.6). They can be smaller than the originals because the originals are loosely compressed. A keyframe every 10 frames is a good choice if a second copy and a little quality loss are fine.
+- **Methods that fetch samples one by one were timed for 8 to 40 seconds**, three times each, on samples spread evenly over the full list by cost. The rates are scaled to the average cost of the full list, which moved them by at most 4%. The sweep and the JPEGs were timed on the full list, three times. The table has the medians, and [`bench/results`](bench/results) has every run.
+- **All files were in memory before timing**, so this is decoding and not disk or network.
+- **No NVIDIA hardware was used.** NVDEC has to start at the keyframe as well, so the decoded frame counts carry over and the speeds don't.
 
-### Automated Verification
-- **TypeScript + Worker + Durable Object + ARNP Codec (Vitest):** `npm test` — 16/16 passing (`splat-codec.test.ts`, `sla-model.test.ts`, `worker-do.test.ts`).
-- **Strict Type Checking & Production Bundle:** `npm run build` — `tsc --noEmit` passes on both `tsconfig.worker.json` and `tsconfig.web.json`; Vite production bundle compiles cleanly.
-- **Python Benchmark & Sync/Quarantine Suite:** `python3 -m unittest discover -s python -v` — 9/9 passing (byte-for-byte 36-camera shard roundtrips, CRC32/magic validation, PTP drift rejection, shape-invariant camera quarantine, automatic temp cleanup).
-- **Infrastructure-as-Code Static Validator:** `python3 infra/validate_infra.py` — 14/14 passing (balanced HCL syntax, 23/23 variable references, 26 Terraform resources, 11 parsed K8s YAML documents, `PriorityClass`/`Indexed` GPU Job/KEDA/PDB/Prometheus checks, secret scan).
+## What it costs
 
-### Live End-to-End UAT (`https://arenapipe.robinzhongsh2.workers.dev`)
-All core user flows were exercised live against the deployed Cloudflare Worker (`YYZ` edge colo) and verified visually:
+**Memory for shuffling.** Samples finish in the order the footage plays, so finished ones are held back and let out at random. Holding more mixes better. This is the 4K rig with batches of 16, and the timings above hold 1,024.
 
-1. **Live 3D Court & Binary Edge Streaming (`docs/uat/01-live-3d-court.png`):** Verified 8/8 binary `ARNP` chunks (`1,303 KB` total, `166,832 B/chunk`, `Cache-Control: public, max-age=31536000, immutable`, `21 ms` TTFF, `60 FPS` WebGL2).
-2. **Chaos Fault Injection & Spot GPU Segment Failover (`docs/uat/02-chaos-failover.png`):** Dropped 4 baseline cameras and preempted Segment S4; verified red baseline frustums, degraded coverage heatmap (`PSNR 36.6 -> 33.1 dB`), and automatic failover of Segment S4 to `gcp-standby-a3 (r1)` saving 7.3s vs. full-clip restart.
-3. **Live Multi-Segment Job Dispatch & Camera Presets (`docs/uat/06-alley-oop-live-job.png`):** Dispatched `Q3 07:45.2 — Transition Alley-Oop`, verified live Durable Object segment transitions (`queued -> ingesting -> decoding -> published`), reverse-chronological event stream, and `Baseline Low` camera preset.
-4. **40-Sensor Camera Rig Matrix (`docs/uat/03-camera-matrix.png`):** Injected PTP/reprojection drift on `CAM-01` (`645 us`, `2.34 px`), verified automatic `QUARANTINED` state, and confirmed one-click `Recalibrate` restored `36/36` healthy cameras.
-5. **Training & DataLoader Lab (`docs/uat/04-dataloader-lab.png`):** Verified live `/api/benchmarks/dataloader` hydration and DDP/FSDP cluster storage & epoch scaling calculator.
-6. **Multi-Cloud FinOps & IaC Viewer (`docs/uat/05-finops-iac.png`):** Verified Hybrid Edge + R2 (`$0` egress) vs. AWS P5/CloudFront (`$2,892/mo` egress) comparison and interactive K8s/Terraform manifest inspection.
+<!-- shuffle:start -->
+| Samples held back | Pairs in a batch from the same second | Memory for samples |
+| ---: | ---: | ---: |
+| 0 | 97.8% | 0.6 GB |
+| 64 | 61.6% | 0.8 GB |
+| 256 | 28.1% | 1.5 GB |
+| 512 | 17.2% | 2.4 GB |
+| 1,024 | 10.5% | 4.2 GB |
+| true shuffle | 7.1% | |
+<!-- shuffle:end -->
 
-| Chaos Failover & Degraded Coverage | Live Job Dispatch (Baseline Low) |
-| :---: | :---: |
-| ![Chaos Failover](docs/uat/02-chaos-failover.png) | ![Live Alley-Oop Job](docs/uat/06-alley-oop-live-job.png) |
+The open decoders come on top of that.
 
-| Camera Rig Matrix | Multi-Cloud FinOps & IaC |
-| :---: | :---: |
-| ![Camera Matrix](docs/uat/03-camera-matrix.png) | ![FinOps and IaC](docs/uat/05-finops-iac.png) |
+**Many samples from each clip.** The gain comes from sharing decoded frames, so with a handful of samples per clip a sweep is hardly better than seeking. It never decodes more. `arenapipe check FOLDER` works this out for your own files:
 
-## Running Locally
+```
+$ arenapipe check long360
+36 cameras, 3840x2160 hevc, 700 moments at 25 fps, 7.6 GB
+Keyframes about every 50 frames, at the same moments in every camera.
+
+Samples of 8 views
+   samples in a pass             decoded per frame used           video read per sample
+                            one by one            sweep       one by one          sweep
+                  31              24.0             20.6          61.3 MB        51.9 MB
+                 315              24.4              8.2          61.9 MB        20.0 MB
+               3,150              25.5              1.0          64.1 MB         2.4 MB
+
+The largest pass holds up to 1,188 samples in memory, 4.2 GB at 512x288.
+No problems found in the files.
+```
+
+## Using it
 
 ```bash
-npm install
-npm test
-npm run test:python
-npm run build
-npx wrangler dev
+pip install git+https://github.com/RobOHt/arenapipe
+arenapipe check path/to/camera/files
 ```
+
+```python
+from arenapipe import Spec, SweepLoader, open_rig
+
+rig = open_rig("long360/")                       # one video file per camera
+loader = SweepLoader([rig], Spec(views=8), count=3150, pool=1024)
+
+for sample in loader:
+    sample.pixels                                # views x frames x height x width x 3, uint8
+    sample.valid                                 # False where a file couldn't be read
+    sample.views, sample.moment
+
+state = loader.state_dict()                      # small enough to save after every batch
+```
+
+- **Restarts.** The order is worked out before anything is decoded, so it doesn't depend on thread timing. A new loader with the saved state continues with exactly the samples that hadn't been delivered, and skips footage it no longer needs.
+- **Bad cameras.** A file that can't be read is left out of the draw. A file that breaks while the job runs gives masked views and the rest of the sample still arrives. Frames are matched by their timestamps, so dropped frames don't shift a camera against the others.
+- **Files with more keyframes** are swept in shuffled stretches, and the reader jumps ahead when a keyframe is closer than the next frame it needs.
+
+## How it was tested
+
+```bash
+uv venv && uv pip install -e '.[dev,bench]'
+pytest -n 6          # the loader
+npm install && npm test   # the page's own copy of the cost rules, against the Python index
+node web/uat/flows.mjs https://arenapipe.robinzhongsh2.workers.dev/ desktop
+```
+
+- The test videos have the camera and frame number drawn into every picture in black and white blocks. The tests read them back from the pixels a loader returns, so a wrong frame can't pass. That covers H.264 and HEVC, with and without B-frames, closed and open groups, and dropped frames.
+- Every sample from a sweep has the same hash as the same sample fetched on its own, on the test videos and on both real rigs (`bench/verify.py`).
+- 80 random mixes of footage and settings check that each sample comes out once, that a sweep never decodes more than seeking, and that memory stays under the planned peak.
+- One test kills the process twice with `kill -9` and compares what came out with a run that was left alone.
+- The page is driven in Chrome at desktop and phone size. The run checks that a camera file and a moment file give the same picture, and that the frames lit on the grid match the arithmetic.
+
+## Repeating it
+
+The scenes are a 9.6 GB download.
+
+```bash
+python bench/bench.py data/vru/gzall --name court-1080p --out bench/results/court-1080p.json
+python bench/quality_sweep.py data/vru/gzall --work data/sweep/enc --out bench/results/keyframe-spacing-1080p.json
+python bench/reencode.py data/vru/gzall --sweep bench/results/keyframe-spacing-1080p.json --work data/copies --out bench/results/copies-1080p.json
+python tools/make_play.py data/vru/long360/long360 data/play/base --cache data/cache --width 640 --height 360 --crf 24
+```
+
+`tools/court.py` turns the dataset's calibration into metres from the painted lanes (6 cm mean error) and aims all 36 cameras at the same spot, which is what makes the swing on the page smooth.
+
+## Related work
+
+- [NVIDIA ACCV-Lab](https://nvidia.github.io/ACCV-Lab/contained_package_docs_mirror/on_demand_video_decoder/docs/intro.html) decodes and caches groups of frames on the GPU for multi camera training.
+- [LeRobot](https://huggingface.co/docs/lerobot/main/video_encoding_parameters) stores robot videos with a keyframe every two frames.
+- [Rethinking Video Storage for AI Training](https://arxiv.org/abs/2610.33079) changes which frames depend on which.
+
+## Credits
+
+Footage: VRU Basketball by Jiahao Wu and colleagues, from [AVS-VRU](https://www.avs.org.cn/index/list?catid=23), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), published with [Swift4D](https://openreview.net/forum?id=c1RhJVTPwT) and [LocalDyGS](https://arxiv.org/abs/2507.02363). The page shows six seconds of it, turned, scaled and encoded again.
+
+I built this while applying for the platform infrastructure role at Peripheral Labs, who had no part in it. The first version of this repo, from 22 December 2026, simulated a replay pipeline with made up timings. This one replaces it. The code is under the MIT license.

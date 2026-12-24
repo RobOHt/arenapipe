@@ -1,0 +1,30 @@
+name: test
+on:
+  push:
+  pull_request:
+
+jobs:
+  loader:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv venv --python ${{ matrix.python }} && uv pip install -e '.[dev]'
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/python -m pytest -n 4
+
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npx vite build web

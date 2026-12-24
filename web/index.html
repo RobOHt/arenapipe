@@ -1,18 +1,206 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ArenaPipe — Volumetric Sports Replay Control Plane</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArenaPipe, random moments from 36 cameras</title>
+    <meta name="description" content="What it costs to pull one moment out of 36 synchronized cameras, measured on real basketball footage, and a loader that decodes one frame for every frame it uses." />
+    <meta property="og:title" content="ArenaPipe, random moments from 36 cameras" />
+    <meta property="og:description" content="Freeze a real play, walk round it, and see what the decoder has to do to show it." />
+    <meta property="og:image" content="https://arenapipe.robinzhongsh2.workers.dev/card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#15171b" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/play/play.json" as="fetch" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div class="arena">
+      <header class="bar">
+        <a class="mark" href="/">ArenaPipe</a>
+        <nav>
+          <a href="#training">Training</a>
+          <a href="#check">Check a file</a>
+          <a href="https://github.com/RobOHt/arenapipe">Code</a>
+        </nav>
+      </header>
+
+      <main class="stage" id="stage">
+        <h1>
+          Pulling this moment out of 36 camera files takes <span id="cost" class="cost">1,548</span> decoded frames. It uses 36.
+        </h1>
+
+        <div class="picture">
+          <canvas id="screen" width="1280" height="720" tabindex="0" role="img" aria-label="A basketball game, frozen. Drag sideways or use the left and right arrow keys to walk round the court."></canvas>
+          <p class="hint" id="hint">Drag to walk round the court</p>
+          <p class="busy" id="busy" hidden>Loading</p>
+        </div>
+
+        <div class="timeline">
+          <canvas id="map" aria-hidden="true"></canvas>
+          <input id="when" type="range" min="0" max="149" value="42" aria-label="Moment" />
+          <ul class="key">
+            <li><i class="used"></i>decoded and shown</li>
+            <li><i class="passed"></i>decoded only to get there</li>
+            <li><i class="start"></i>keyframe</li>
+          </ul>
+        </div>
+
+        <aside class="desk">
+          <svg id="ring" tabindex="0" role="slider" aria-label="Camera" aria-valuemin="1" aria-valuemax="36" aria-valuenow="1"></svg>
+          <p class="where"><span id="where">Camera 1 of 36</span><span id="clock">5.68 s</span></p>
+          <button id="play" class="main" type="button">Play</button>
+
+          <div class="trial">
+            <h2>Get a random moment</h2>
+            <p>Your browser fetches it, decodes it and counts.</p>
+            <button type="button" data-how="cameras">From the 36 camera files <small id="cost-cameras"></small></button>
+            <button type="button" data-how="moment">From one moment file <small id="cost-moment"></small></button>
+            <table id="results" hidden>
+              <thead><tr><th></th><th>Decoded</th><th>Used</th><th>Fetched</th><th>Took</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <p id="verdict" class="verdict" aria-live="polite"></p>
+          </div>
+        </aside>
+      </main>
+
+      <p class="explain">
+        Each row of the grid is one camera file and each column is one moment. Playing moves along a row, and video files are
+        built for that. Freezing needs a whole column, and a decoder can only start at a keyframe, so in every one of the
+        36 files it has to work through all the frames since the last one. These files have a keyframe every two seconds,
+        like the ones in the dataset.
+      </p>
+    </div>
+
+    <div class="court">
+      <section id="training">
+        <h2>Training samples are random moments too</h2>
+        <p>
+          A model that learns 3D from many cameras is fed samples such as eight views of one random moment. I timed the ways
+          to produce them on two real rigs, with every sample resized to 512 by 288.
+        </p>
+        <div id="benchmarks"></div>
+        <p class="note">
+          The copies and the JPEGs were made at the same quality, 46.5 dB against the camera files. One JPEG per frame is the
+          usual layout for this kind of model. It reads fastest and takes {{jpegSize}} times the space.
+        </p>
+      </section>
+
+      <section id="loader">
+        <h2>The loader decodes each camera once and hands out the same samples</h2>
+        <p>
+          Training code usually asks for samples one by one. Each request opens some camera files, jumps to a keyframe and
+          decodes forward, and the next request decodes many of the same frames again.
+        </p>
+        <p>
+          <code>SweepLoader</code> draws the whole list of random samples first. It plans one forward pass over the camera
+          files, drops each decoded frame into the samples that want it, and holds finished samples back so they come out
+          shuffled. The files on disk stay as they are.
+        </p>
+        <pre><code>from arenapipe import Spec, SweepLoader, open_rig
+
+rig = open_rig("long360/")
+loader = SweepLoader([rig], Spec(views=8), count={{passSamplesPlain}})
+
+for sample in loader:
+    sample.pixels  # 8 views, 512 x 288
+    sample.valid   # which could be read</code></pre>
+        <ul class="checks">
+          <li>
+            <strong>The pixels are the same</strong>
+            {{identicalSamples}} samples from the two rigs above were also fetched one by one and compared by hash. All of
+            them matched. The tests repeat that for H.264 and HEVC, with and without B&#8209;frames.
+          </li>
+          <li>
+            <strong>It can be killed and started again</strong>
+            The order is fixed before anything is decoded, so a checkpoint is a position in it. A test kills the process
+            twice and still ends up with the exact samples of a run that was left alone.
+          </li>
+          <li>
+            <strong>A camera can drop out</strong>
+            A file that can't be read is left out of the draw. If a file is cut short while the job runs, its views are
+            marked as missing and the rest of each sample still arrives.
+          </li>
+          <li>
+            <strong>Shuffling takes memory</strong>
+            With {{pool}} samples held back, {{nearPairs}}% of the pairs in a batch show the same second of the game. A true
+            shuffle has {{nearPairsTrueShuffle}}%. The samples take up to {{peakGb}} GB and the whole process peaked at
+            {{processGb}} GB on the 4K rig.
+          </li>
+          <li>
+            <strong>It needs many samples from each clip</strong>
+            The gain comes from sharing decoded frames. With only {{fewSamples}} samples from the 4K clip, a sweep decodes
+            {{fewSweep}} frames for each one used, and fetching them one by one takes {{fewSeek}}.
+          </li>
+          <li>
+            <strong>Encoding again is a fair alternative</strong>
+            With a keyframe every 10 frames the 1080p files came out at {{gop10Size}} times their size, because the originals
+            are loosely compressed. That means encoding everything once more, keeping a second copy and losing a little
+            quality.
+          </li>
+        </ul>
+      </section>
+
+      <section id="check">
+        <h2>Check one of your own camera files</h2>
+        <p>
+          Drop in MP4 or MOV files and see what a random read costs. The page reads the frame table in your browser. Nothing
+          is uploaded and no video is decoded.
+        </p>
+        <label class="drop" id="drop">
+          <input id="files" type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" multiple />
+          <strong>Choose files or drop them here</strong>
+          <span id="drop-note">Several cameras of one rig at once is fine</span>
+        </label>
+        <div id="report" aria-live="polite"></div>
+      </section>
+
+      <section id="limits">
+        <h2>What this doesn't show</h2>
+        <ul class="plain">
+          <li>
+            I had no NVIDIA card, so none of this ran on NVDEC. A hardware decoder also has to start at the keyframe, so the
+            number of decoded frames stays the same, but the speeds would be different.
+          </li>
+          <li>
+            All files were in memory before the clock started. Over a network the gap would also show in what has to be
+            fetched, {{seekMb}} MB for each sample one by one and {{sweepMb}} MB in a sweep of the 4K rig.
+          </li>
+          <li>
+            The footage runs at 25 frames a second. At 60, a keyframe every two seconds means 60.5 decoded frames for a random
+            read, where this footage needs 25.5.
+          </li>
+          <li>It is one process on one machine. Splitting a pass over several training machines isn't built.</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p>
+          The footage is <a href="https://huggingface.co/datasets/BestWJH/VRU_Basketball">VRU Basketball</a> by Jiahao Wu and
+          colleagues, from <a href="https://www.avs.org.cn/index/list?catid=23">AVS-VRU</a>, shared under
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> with the papers
+          <a href="https://openreview.net/forum?id=c1RhJVTPwT">Swift4D</a> and
+          <a href="https://arxiv.org/abs/2507.02363">LocalDyGS</a>. I cut out six seconds, used their calibration to turn every
+          camera towards the play at the same scale, and encoded the result again.
+        </p>
+        <p>
+          Others work on the same problem.
+          <a href="https://nvidia.github.io/ACCV-Lab/contained_package_docs_mirror/on_demand_video_decoder/docs/intro.html">NVIDIA's ACCV-Lab</a>
+          decodes and caches groups of frames on the GPU, <a href="https://huggingface.co/docs/lerobot/main/video_encoding_parameters">LeRobot</a>
+          stores robot videos with a keyframe every two frames, and
+          <a href="https://arxiv.org/abs/2610.33079">a paper from October</a> changes which frames depend on which.
+        </p>
+        <p>
+          Everything was measured on a Mac mini with an {{chip}} and {{cores}} cores. The
+          <a href="https://github.com/RobOHt/arenapipe">code, results and tests</a> are on GitHub.
+        </p>
+        <p>
+          Built by <a href="https://github.com/RobOHt">Robin Zhong</a> while applying for the platform infrastructure role at
+          Peripheral Labs, who had no part in it. The first version of this page, from 22 December 2026, simulated a replay
+          pipeline with made up timings. This one replaces it.
+        </p>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

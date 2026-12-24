@@ -1,0 +1,41 @@
+{
+ "samples": 1062,
+ "true_random": 0.18383838383838386,
+ "rows": [
+  {
+   "pool": 0,
+   "lanes": 1,
+   "near_pairs": 1.0,
+   "peak_samples": 154,
+   "peak_bytes": 544997376
+  },
+  {
+   "pool": 64,
+   "lanes": 1,
+   "near_pairs": 0.7307828282828283,
+   "peak_samples": 218,
+   "peak_bytes": 771489792
+  },
+  {
+   "pool": 256,
+   "lanes": 1,
+   "near_pairs": 0.35232323232323237,
+   "peak_samples": 410,
+   "peak_bytes": 1450967040
+  },
+  {
+   "pool": 512,
+   "lanes": 1,
+   "near_pairs": 0.22530303030303028,
+   "peak_samples": 666,
+   "peak_bytes": 2356936704
+  },
+  {
+   "pool": 1024,
+   "lanes": 1,
+   "near_pairs": 0.1901010101010101,
+   "peak_samples": 1062,
+   "peak_bytes": 3758358528
+  }
+ ]
+}

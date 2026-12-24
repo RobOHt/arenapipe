@@ -1,8 +1,11 @@
-node_modules/
-web/dist/
-.wrangler/
-.DS_Store
-__pycache__/
 *.pyc
+.DS_Store
 .pytest_cache/
+.wrangler/
+__pycache__/
+data/
+node_modules/
 python/.bench_tmp/
+web/dist/
+.venv/
+web/public/play/

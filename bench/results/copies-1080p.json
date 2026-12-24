@@ -1,0 +1,57 @@
+{
+ "target_psnr_y": 46.5,
+ "original_bytes": 778655423,
+ "cameras": 34,
+ "copies": [
+  {
+   "kind": "hevc",
+   "gop": 50,
+   "crf": 18.2,
+   "bytes": 346401723,
+   "encode_seconds": 104.1
+  },
+  {
+   "kind": "hevc",
+   "gop": 25,
+   "crf": 18.4,
+   "bytes": 372052398,
+   "encode_seconds": 117.8
+  },
+  {
+   "kind": "hevc",
+   "gop": 10,
+   "crf": 18.9,
+   "bytes": 457650884,
+   "encode_seconds": 142.8
+  },
+  {
+   "kind": "hevc",
+   "gop": 5,
+   "crf": 18.7,
+   "bytes": 638407673,
+   "encode_seconds": 249.8
+  },
+  {
+   "kind": "hevc",
+   "gop": 2,
+   "crf": 18.3,
+   "bytes": 1058279114,
+   "encode_seconds": 348.8
+  },
+  {
+   "kind": "hevc",
+   "gop": 1,
+   "crf": 13.5,
+   "bytes": 1908247762,
+   "encode_seconds": 549.2
+  },
+  {
+   "kind": "jpeg",
+   "gop": 1,
+   "quality": 96,
+   "psnr_y": 46.93,
+   "bytes": 5616109240,
+   "encode_seconds": 16.3
+  }
+ ]
+}

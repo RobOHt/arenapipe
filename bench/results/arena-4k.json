@@ -1,0 +1,145 @@
+{
+ "name": "arena-4k",
+ "machine": {
+  "chip": "Apple M6",
+  "cores": 12,
+  "os": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.18",
+  "pyav": "19.1.0",
+  "ffmpeg_libavcodec": "63.24.100"
+ },
+ "threads": 12,
+ "rig": {
+  "cameras": 36,
+  "moments": 700,
+  "fps": 25.0,
+  "width": 3840,
+  "height": 2160,
+  "codec": "hevc",
+  "keyframe_every": 50.0,
+  "bytes": 7556322958
+ },
+ "sample": {
+  "views": 8,
+  "frames": 1,
+  "width": 512,
+  "height": 288
+ },
+ "count": 3150,
+ "pool": 1024,
+ "lanes": 1,
+ "planned": {
+  "seek": {
+   "decoded_per_view": 25.52095238095238,
+   "bytes_per_sample": 64128737.33873016
+  },
+  "sweep": {
+   "decoded_per_view": 0.989563492063492,
+   "bytes_per_sample": 2377356.418730159,
+   "peak_samples": 1178,
+   "peak_sample_bytes": 4168876032
+  }
+ },
+ "planned_with_few_samples": {
+  "samples": 31,
+  "seek": 24.032258064516128,
+  "sweep": 20.608870967741936
+ },
+ "runs": {
+  "seek": [
+   {
+    "samples": 55,
+    "seconds": 41.001234958006535,
+    "decoded": 11097,
+    "unreadable": 0,
+    "peak_memory_bytes": 1354842112,
+    "samples_per_second": 1.3293315580513294,
+    "skipped": 4,
+    "cost_share": 0.9909861008864629
+   },
+   {
+    "samples": 55,
+    "seconds": 41.11663133300317,
+    "decoded": 11076,
+    "unreadable": 0,
+    "peak_memory_bytes": 1354498048,
+    "samples_per_second": 1.3256007066173838,
+    "skipped": 4,
+    "cost_share": 0.9909861008864629
+   },
+   {
+    "samples": 55,
+    "seconds": 41.25868891699065,
+    "decoded": 11088,
+    "unreadable": 0,
+    "peak_memory_bytes": 1369833472,
+    "samples_per_second": 1.3210365375015634,
+    "skipped": 4,
+    "cost_share": 0.9909861008864629
+   }
+  ],
+  "torchcodec": [
+   {
+    "samples": 49,
+    "seconds": 41.67260679100582,
+    "decoded": null,
+    "unreadable": 0,
+    "peak_memory_bytes": 1440661504,
+    "samples_per_second": 1.1565317665269563,
+    "skipped": 12,
+    "cost_share": 0.9835855826078613
+   },
+   {
+    "samples": 49,
+    "seconds": 42.546650749995024,
+    "decoded": null,
+    "unreadable": 0,
+    "peak_memory_bytes": 1458143232,
+    "samples_per_second": 1.1327729139241551,
+    "skipped": 12,
+    "cost_share": 0.9835855826078613
+   },
+   {
+    "samples": 49,
+    "seconds": 42.68431683299423,
+    "decoded": null,
+    "unreadable": 0,
+    "peak_memory_bytes": 1520861184,
+    "samples_per_second": 1.1291194781529403,
+    "skipped": 12,
+    "cost_share": 0.9835855826078613
+   }
+  ],
+  "sweep": [
+   {
+    "samples": 3150,
+    "seconds": 96.72282062500017,
+    "decoded": 24937,
+    "unreadable": 0,
+    "peak_memory_bytes": 7104757760,
+    "samples_per_second": 32.567288460421636
+   },
+   {
+    "samples": 3150,
+    "seconds": 96.92545754200546,
+    "decoded": 24937,
+    "unreadable": 0,
+    "peak_memory_bytes": 7187660800,
+    "samples_per_second": 32.49920175651331
+   },
+   {
+    "samples": 3150,
+    "seconds": 97.18099166599859,
+    "decoded": 24937,
+    "unreadable": 0,
+    "peak_memory_bytes": 7282049024,
+    "samples_per_second": 32.41374620693558
+   }
+  ]
+ },
+ "samples_per_second": {
+  "seek": 1.3256007066173838,
+  "torchcodec": 1.1327729139241551,
+  "sweep": 32.49920175651331
+ }
+}

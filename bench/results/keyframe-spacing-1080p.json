@@ -1,0 +1,569 @@
+[
+ {
+  "camera": "3",
+  "gop": 250,
+  "crf": 14,
+  "bytes": 17421379,
+  "source_bytes": 22763548,
+  "psnr_y": 49.107443,
+  "vmaf": 98.289542
+ },
+ {
+  "camera": "15",
+  "gop": 250,
+  "crf": 14,
+  "bytes": 17911431,
+  "source_bytes": 23158542,
+  "psnr_y": 48.933005,
+  "vmaf": 98.338823
+ },
+ {
+  "camera": "27",
+  "gop": 250,
+  "crf": 14,
+  "bytes": 18157052,
+  "source_bytes": 23573570,
+  "psnr_y": 48.840717,
+  "vmaf": 98.687224
+ },
+ {
+  "camera": "3",
+  "gop": 250,
+  "crf": 18,
+  "bytes": 9750312,
+  "source_bytes": 22763548,
+  "psnr_y": 46.641418,
+  "vmaf": 97.382229
+ },
+ {
+  "camera": "15",
+  "gop": 250,
+  "crf": 18,
+  "bytes": 10020659,
+  "source_bytes": 23158542,
+  "psnr_y": 46.446273,
+  "vmaf": 97.51952
+ },
+ {
+  "camera": "27",
+  "gop": 250,
+  "crf": 18,
+  "bytes": 10228580,
+  "source_bytes": 23573570,
+  "psnr_y": 46.275693,
+  "vmaf": 97.840776
+ },
+ {
+  "camera": "3",
+  "gop": 250,
+  "crf": 22,
+  "bytes": 5539859,
+  "source_bytes": 22763548,
+  "psnr_y": 44.213091,
+  "vmaf": 95.859504
+ },
+ {
+  "camera": "15",
+  "gop": 250,
+  "crf": 22,
+  "bytes": 5692302,
+  "source_bytes": 23158542,
+  "psnr_y": 43.98013,
+  "vmaf": 96.174786
+ },
+ {
+  "camera": "27",
+  "gop": 250,
+  "crf": 22,
+  "bytes": 5833579,
+  "source_bytes": 23573570,
+  "psnr_y": 43.770802,
+  "vmaf": 96.42976
+ },
+ {
+  "camera": "3",
+  "gop": 50,
+  "crf": 14,
+  "bytes": 18349327,
+  "source_bytes": 22763548,
+  "psnr_y": 49.209001,
+  "vmaf": 98.281955
+ },
+ {
+  "camera": "15",
+  "gop": 50,
+  "crf": 14,
+  "bytes": 18836997,
+  "source_bytes": 23158542,
+  "psnr_y": 49.017534,
+  "vmaf": 98.341814
+ },
+ {
+  "camera": "27",
+  "gop": 50,
+  "crf": 14,
+  "bytes": 19185756,
+  "source_bytes": 23573570,
+  "psnr_y": 48.944386,
+  "vmaf": 98.688109
+ },
+ {
+  "camera": "3",
+  "gop": 50,
+  "crf": 18,
+  "bytes": 10527155,
+  "source_bytes": 22763548,
+  "psnr_y": 46.797231,
+  "vmaf": 97.392383
+ },
+ {
+  "camera": "15",
+  "gop": 50,
+  "crf": 18,
+  "bytes": 10809527,
+  "source_bytes": 23158542,
+  "psnr_y": 46.596049,
+  "vmaf": 97.548032
+ },
+ {
+  "camera": "27",
+  "gop": 50,
+  "crf": 18,
+  "bytes": 11112421,
+  "source_bytes": 23573570,
+  "psnr_y": 46.457179,
+  "vmaf": 97.869143
+ },
+ {
+  "camera": "3",
+  "gop": 50,
+  "crf": 22,
+  "bytes": 6115867,
+  "source_bytes": 22763548,
+  "psnr_y": 44.466123,
+  "vmaf": 95.914069
+ },
+ {
+  "camera": "15",
+  "gop": 50,
+  "crf": 22,
+  "bytes": 6308246,
+  "source_bytes": 23158542,
+  "psnr_y": 44.241843,
+  "vmaf": 96.234417
+ },
+ {
+  "camera": "27",
+  "gop": 50,
+  "crf": 22,
+  "bytes": 6519682,
+  "source_bytes": 23573570,
+  "psnr_y": 44.061598,
+  "vmaf": 96.505056
+ },
+ {
+  "camera": "3",
+  "gop": 25,
+  "crf": 14,
+  "bytes": 19627581,
+  "source_bytes": 22763548,
+  "psnr_y": 49.266744,
+  "vmaf": 98.269308
+ },
+ {
+  "camera": "15",
+  "gop": 25,
+  "crf": 14,
+  "bytes": 20181607,
+  "source_bytes": 23158542,
+  "psnr_y": 49.07088,
+  "vmaf": 98.329014
+ },
+ {
+  "camera": "27",
+  "gop": 25,
+  "crf": 14,
+  "bytes": 20633981,
+  "source_bytes": 23573570,
+  "psnr_y": 49.01472,
+  "vmaf": 98.680271
+ },
+ {
+  "camera": "3",
+  "gop": 25,
+  "crf": 18,
+  "bytes": 11585033,
+  "source_bytes": 22763548,
+  "psnr_y": 46.889887,
+  "vmaf": 97.379646
+ },
+ {
+  "camera": "15",
+  "gop": 25,
+  "crf": 18,
+  "bytes": 11947024,
+  "source_bytes": 23158542,
+  "psnr_y": 46.694988,
+  "vmaf": 97.550216
+ },
+ {
+  "camera": "27",
+  "gop": 25,
+  "crf": 18,
+  "bytes": 12336491,
+  "source_bytes": 23573570,
+  "psnr_y": 46.579648,
+  "vmaf": 97.884405
+ },
+ {
+  "camera": "3",
+  "gop": 25,
+  "crf": 22,
+  "bytes": 6909344,
+  "source_bytes": 22763548,
+  "psnr_y": 44.599875,
+  "vmaf": 95.91286
+ },
+ {
+  "camera": "15",
+  "gop": 25,
+  "crf": 22,
+  "bytes": 7171894,
+  "source_bytes": 23158542,
+  "psnr_y": 44.394915,
+  "vmaf": 96.263895
+ },
+ {
+  "camera": "27",
+  "gop": 25,
+  "crf": 22,
+  "bytes": 7455819,
+  "source_bytes": 23573570,
+  "psnr_y": 44.241864,
+  "vmaf": 96.554707
+ },
+ {
+  "camera": "3",
+  "gop": 10,
+  "crf": 14,
+  "bytes": 23511489,
+  "source_bytes": 22763548,
+  "psnr_y": 49.46507,
+  "vmaf": 98.238605
+ },
+ {
+  "camera": "15",
+  "gop": 10,
+  "crf": 14,
+  "bytes": 24280373,
+  "source_bytes": 23158542,
+  "psnr_y": 49.30433,
+  "vmaf": 98.331469
+ },
+ {
+  "camera": "27",
+  "gop": 10,
+  "crf": 14,
+  "bytes": 24962589,
+  "source_bytes": 23573570,
+  "psnr_y": 49.232955,
+  "vmaf": 98.66593
+ },
+ {
+  "camera": "3",
+  "gop": 10,
+  "crf": 18,
+  "bytes": 14718118,
+  "source_bytes": 22763548,
+  "psnr_y": 47.134914,
+  "vmaf": 97.376452
+ },
+ {
+  "camera": "15",
+  "gop": 10,
+  "crf": 18,
+  "bytes": 15307108,
+  "source_bytes": 23158542,
+  "psnr_y": 46.980341,
+  "vmaf": 97.603257
+ },
+ {
+  "camera": "27",
+  "gop": 10,
+  "crf": 18,
+  "bytes": 15900527,
+  "source_bytes": 23573570,
+  "psnr_y": 46.873595,
+  "vmaf": 97.925102
+ },
+ {
+  "camera": "3",
+  "gop": 10,
+  "crf": 22,
+  "bytes": 9270520,
+  "source_bytes": 22763548,
+  "psnr_y": 44.86702,
+  "vmaf": 95.941585
+ },
+ {
+  "camera": "15",
+  "gop": 10,
+  "crf": 22,
+  "bytes": 9767372,
+  "source_bytes": 23158542,
+  "psnr_y": 44.711518,
+  "vmaf": 96.365278
+ },
+ {
+  "camera": "27",
+  "gop": 10,
+  "crf": 22,
+  "bytes": 10204760,
+  "source_bytes": 23573570,
+  "psnr_y": 44.571696,
+  "vmaf": 96.647626
+ },
+ {
+  "camera": "3",
+  "gop": 5,
+  "crf": 14,
+  "bytes": 31225096,
+  "source_bytes": 22763548,
+  "psnr_y": 49.475718,
+  "vmaf": 98.215613
+ },
+ {
+  "camera": "15",
+  "gop": 5,
+  "crf": 14,
+  "bytes": 32532897,
+  "source_bytes": 23158542,
+  "psnr_y": 49.300692,
+  "vmaf": 98.323504
+ },
+ {
+  "camera": "27",
+  "gop": 5,
+  "crf": 14,
+  "bytes": 33574612,
+  "source_bytes": 23573570,
+  "psnr_y": 49.229146,
+  "vmaf": 98.649738
+ },
+ {
+  "camera": "3",
+  "gop": 5,
+  "crf": 18,
+  "bytes": 20158166,
+  "source_bytes": 22763548,
+  "psnr_y": 47.063728,
+  "vmaf": 97.323631
+ },
+ {
+  "camera": "15",
+  "gop": 5,
+  "crf": 18,
+  "bytes": 21208872,
+  "source_bytes": 23158542,
+  "psnr_y": 46.884474,
+  "vmaf": 97.544933
+ },
+ {
+  "camera": "27",
+  "gop": 5,
+  "crf": 18,
+  "bytes": 22072727,
+  "source_bytes": 23573570,
+  "psnr_y": 46.780201,
+  "vmaf": 97.877624
+ },
+ {
+  "camera": "3",
+  "gop": 5,
+  "crf": 22,
+  "bytes": 13023439,
+  "source_bytes": 22763548,
+  "psnr_y": 44.741766,
+  "vmaf": 95.826482
+ },
+ {
+  "camera": "15",
+  "gop": 5,
+  "crf": 22,
+  "bytes": 13921191,
+  "source_bytes": 23158542,
+  "psnr_y": 44.558536,
+  "vmaf": 96.231398
+ },
+ {
+  "camera": "27",
+  "gop": 5,
+  "crf": 22,
+  "bytes": 14509324,
+  "source_bytes": 23573570,
+  "psnr_y": 44.409761,
+  "vmaf": 96.525258
+ },
+ {
+  "camera": "3",
+  "gop": 2,
+  "crf": 14,
+  "bytes": 50051441,
+  "source_bytes": 22763548,
+  "psnr_y": 49.435326,
+  "vmaf": 98.235564
+ },
+ {
+  "camera": "15",
+  "gop": 2,
+  "crf": 14,
+  "bytes": 52859345,
+  "source_bytes": 23158542,
+  "psnr_y": 49.230859,
+  "vmaf": 98.328304
+ },
+ {
+  "camera": "27",
+  "gop": 2,
+  "crf": 14,
+  "bytes": 54479702,
+  "source_bytes": 23573570,
+  "psnr_y": 49.137845,
+  "vmaf": 98.64961
+ },
+ {
+  "camera": "3",
+  "gop": 2,
+  "crf": 18,
+  "bytes": 32962434,
+  "source_bytes": 22763548,
+  "psnr_y": 46.829128,
+  "vmaf": 97.277988
+ },
+ {
+  "camera": "15",
+  "gop": 2,
+  "crf": 18,
+  "bytes": 35402382,
+  "source_bytes": 23158542,
+  "psnr_y": 46.607665,
+  "vmaf": 97.456042
+ },
+ {
+  "camera": "27",
+  "gop": 2,
+  "crf": 18,
+  "bytes": 36621200,
+  "source_bytes": 23573570,
+  "psnr_y": 46.483781,
+  "vmaf": 97.785306
+ },
+ {
+  "camera": "3",
+  "gop": 2,
+  "crf": 22,
+  "bytes": 21753547,
+  "source_bytes": 22763548,
+  "psnr_y": 44.40341,
+  "vmaf": 95.626642
+ },
+ {
+  "camera": "15",
+  "gop": 2,
+  "crf": 22,
+  "bytes": 23634172,
+  "source_bytes": 23158542,
+  "psnr_y": 44.130822,
+  "vmaf": 95.947213
+ },
+ {
+  "camera": "27",
+  "gop": 2,
+  "crf": 22,
+  "bytes": 24455617,
+  "source_bytes": 23573570,
+  "psnr_y": 43.985558,
+  "vmaf": 96.256693
+ },
+ {
+  "camera": "3",
+  "gop": 1,
+  "crf": 14,
+  "bytes": 52015604,
+  "source_bytes": 22763548,
+  "psnr_y": 46.53371,
+  "vmaf": 97.256536
+ },
+ {
+  "camera": "15",
+  "gop": 1,
+  "crf": 14,
+  "bytes": 54866798,
+  "source_bytes": 23158542,
+  "psnr_y": 46.028518,
+  "vmaf": 97.260782
+ },
+ {
+  "camera": "27",
+  "gop": 1,
+  "crf": 14,
+  "bytes": 56207287,
+  "source_bytes": 23573570,
+  "psnr_y": 45.893201,
+  "vmaf": 97.578106
+ },
+ {
+  "camera": "3",
+  "gop": 1,
+  "crf": 18,
+  "bytes": 34785055,
+  "source_bytes": 22763548,
+  "psnr_y": 43.923958,
+  "vmaf": 95.468329
+ },
+ {
+  "camera": "15",
+  "gop": 1,
+  "crf": 18,
+  "bytes": 36892777,
+  "source_bytes": 23158542,
+  "psnr_y": 43.342308,
+  "vmaf": 95.54326
+ },
+ {
+  "camera": "27",
+  "gop": 1,
+  "crf": 18,
+  "bytes": 37927266,
+  "source_bytes": 23573570,
+  "psnr_y": 43.207105,
+  "vmaf": 95.849534
+ },
+ {
+  "camera": "3",
+  "gop": 1,
+  "crf": 22,
+  "bytes": 22892224,
+  "source_bytes": 22763548,
+  "psnr_y": 41.250803,
+  "vmaf": 92.488627
+ },
+ {
+  "camera": "15",
+  "gop": 1,
+  "crf": 22,
+  "bytes": 24406140,
+  "source_bytes": 23158542,
+  "psnr_y": 40.637637,
+  "vmaf": 92.583418
+ },
+ {
+  "camera": "27",
+  "gop": 1,
+  "crf": 22,
+  "bytes": 25130222,
+  "source_bytes": 23573570,
+  "psnr_y": 40.497893,
+  "vmaf": 92.83683
+ }
+]

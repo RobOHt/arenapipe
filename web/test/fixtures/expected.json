@@ -1,0 +1,72 @@
+{
+ "h264": {
+  "frames": 60,
+  "keyframes": 5,
+  "width": 128,
+  "height": 72,
+  "decodedPerRead": 6.5,
+  "worstRead": 12,
+  "bytes": 3491,
+  "bytesPerRead": 439.23333333333335
+ },
+ "h264-one-keyframe": {
+  "frames": 48,
+  "keyframes": 1,
+  "width": 128,
+  "height": 72,
+  "decodedPerRead": 24.5,
+  "worstRead": 48,
+  "bytes": 2917,
+  "bytesPerRead": 1779.5
+ },
+ "h264-every-frame-key": {
+  "frames": 20,
+  "keyframes": 20,
+  "width": 128,
+  "height": 72,
+  "decodedPerRead": 1.0,
+  "worstRead": 1,
+  "bytes": 3035,
+  "bytesPerRead": 151.75
+ },
+ "h264-b-frames": {
+  "frames": 70,
+  "keyframes": 4,
+  "width": 128,
+  "height": 72,
+  "decodedPerRead": 9.785714285714286,
+  "worstRead": 20,
+  "bytes": 3940,
+  "bytesPerRead": 691.8285714285714
+ },
+ "h264-index-at-end": {
+  "frames": 60,
+  "keyframes": 4,
+  "width": 128,
+  "height": 72,
+  "decodedPerRead": 8.0,
+  "worstRead": 15,
+  "bytes": 3748,
+  "bytesPerRead": 605.4
+ },
+ "h264-fragmented": {
+  "frames": 60,
+  "keyframes": 4,
+  "width": 128,
+  "height": 72,
+  "decodedPerRead": 8.0,
+  "worstRead": 15,
+  "bytes": 3748,
+  "bytesPerRead": 605.4
+ },
+ "hevc-open-gop": {
+  "frames": 60,
+  "keyframes": 3,
+  "width": 128,
+  "height": 72,
+  "decodedPerRead": 12.166666666666666,
+  "worstRead": 24,
+  "bytes": 2037,
+  "bytesPerRead": 457.6666666666667
+ }
+}

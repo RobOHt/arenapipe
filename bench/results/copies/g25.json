@@ -1,0 +1,85 @@
+{
+ "name": "g25",
+ "machine": {
+  "chip": "Apple M6",
+  "cores": 12,
+  "os": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.18",
+  "pyav": "19.1.0",
+  "ffmpeg_libavcodec": "63.24.100"
+ },
+ "threads": 12,
+ "rig": {
+  "cameras": 34,
+  "moments": 250,
+  "fps": 25.0,
+  "width": 1920,
+  "height": 1080,
+  "codec": "hevc",
+  "keyframe_every": 25.0,
+  "bytes": 371899102
+ },
+ "sample": {
+  "views": 8,
+  "frames": 1,
+  "width": 512,
+  "height": 288
+ },
+ "count": 1062,
+ "pool": 1024,
+ "lanes": 1,
+ "planned": {
+  "seek": {
+   "decoded_per_view": 13.297551789077213,
+   "bytes_per_sample": 6036748.094161958
+  },
+  "sweep": {
+   "decoded_per_view": 0.9778719397363466,
+   "bytes_per_sample": 347074.2344632768,
+   "peak_samples": 1062,
+   "peak_sample_bytes": 3758358528
+  }
+ },
+ "planned_with_few_samples": {
+  "samples": 10,
+  "seek": 10.4,
+  "sweep": 9.7125
+ },
+ "runs": {
+  "seek": [
+   {
+    "samples": 119,
+    "seconds": 8.115794207988074,
+    "decoded": 12560,
+    "unreadable": 0,
+    "peak_memory_bytes": 531333120,
+    "samples_per_second": 14.519988752485805,
+    "skipped": 4,
+    "cost_share": 0.9902625261972796
+   },
+   {
+    "samples": 117,
+    "seconds": 8.064260041006492,
+    "decoded": 12362,
+    "unreadable": 0,
+    "peak_memory_bytes": 550404096,
+    "samples_per_second": 14.398295483186505,
+    "skipped": 4,
+    "cost_share": 0.9924068284073948
+   },
+   {
+    "samples": 117,
+    "seconds": 8.001342875009868,
+    "decoded": 12345,
+    "unreadable": 0,
+    "peak_memory_bytes": 533872640,
+    "samples_per_second": 14.511513971774642,
+    "skipped": 4,
+    "cost_share": 0.9924068284073948
+   }
+  ]
+ },
+ "samples_per_second": {
+  "seek": 14.511513971774642
+ }
+}
